@@ -121,6 +121,22 @@ public interface ChaincodeStub {
     byte[] getState(String key);
 
     /**
+     * Returns the values of the specified <code>keys</code> from the ledger.
+     *
+     * <p>The values are in the same order as the keys. As with {@link #getState(String)}, the value of a key that does
+     * not exist in the ledger is an empty array, and data modified by {@link #putState(String, byte[])} that has not
+     * been committed is not considered.
+     *
+     * <p>This implementation calls {@link #getState(String)} for each key.
+     *
+     * @param keys names of the values
+     * @return the values read from the ledger, or an empty list if no keys are specified
+     */
+    default List<byte[]> getMultipleStates(final String... keys) {
+        return Arrays.stream(keys).map(this::getState).collect(toList());
+    }
+
+    /**
      * retrieves the key-level endorsement policy for <code>key</code>. Note that this will introduce a read dependency
      * on <code>key</code> in the transaction's readset.
      *
@@ -341,6 +357,23 @@ public interface ChaincodeStub {
      * @return value the value read from the collection
      */
     byte[] getPrivateData(String collection, String key);
+
+    /**
+     * Returns the values of the specified <code>keys</code> from the specified <code>collection</code>.
+     *
+     * <p>The values are in the same order as the keys. As with {@link #getPrivateData(String, String)}, the value of a
+     * key that does not exist in the collection is an empty array, and data modified by {@link #putPrivateData(String,
+     * String, byte[])} that has not been committed is not considered.
+     *
+     * <p>This implementation calls {@link #getPrivateData(String, String)} for each key.
+     *
+     * @param collection name of the collection
+     * @param keys names of the values
+     * @return the values read from the collection, or an empty list if no keys are specified
+     */
+    default List<byte[]> getMultiplePrivateData(final String collection, final String... keys) {
+        return Arrays.stream(keys).map(key -> getPrivateData(collection, key)).collect(toList());
+    }
 
     /**
      * @param collection name of the collection
